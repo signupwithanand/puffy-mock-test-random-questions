@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { TOTAL_TIME_SECONDS } from './constants';
 import { Question, Difficulty } from './types';
 import { generateTestQuestions } from './utils/genai';
+import { generateAndDownloadReport } from './utils/download';
 import QuestionCard from './components/QuestionCard';
 import ResultsHeader from './components/ResultsHeader';
 import LoadingScreen from './components/LoadingScreen';
-import { Timer, Server, ChevronRight, ChevronLeft, LayoutGrid, CheckSquare, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Timer, Server, ChevronRight, ChevronLeft, LayoutGrid, CheckSquare, RefreshCw, AlertTriangle, Download } from 'lucide-react';
 
 const App: React.FC = () => {
   // App State
@@ -88,6 +89,10 @@ const App: React.FC = () => {
   const handleSubmit = (force = false) => {
     setIsSubmitted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDownload = () => {
+    generateAndDownloadReport(questions, answers, calculateScore(), difficulty);
   };
 
   const handleNextSimulation = () => {
@@ -205,15 +210,26 @@ const App: React.FC = () => {
             ))}
           </div>
           
-          <div className="mt-12 text-center pb-12">
-            <button 
-              onClick={handleNextSimulation}
-              className="inline-flex items-center px-8 py-4 bg-gray-900 text-white rounded-xl font-bold shadow-lg hover:bg-black hover:scale-[1.02] transition-all"
-            >
-              <RefreshCw className="w-5 h-5 mr-2" />
-              Start Next Simulation (Adaptive)
-            </button>
-            <p className="mt-4 text-sm text-gray-500">
+          <div className="mt-12 pb-12 flex flex-col items-center space-y-4">
+            <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
+              <button 
+                onClick={handleDownload}
+                className="inline-flex justify-center items-center px-8 py-4 bg-white text-gray-900 border border-gray-300 rounded-xl font-bold shadow-sm hover:bg-gray-50 hover:border-gray-400 transition-all"
+              >
+                <Download className="w-5 h-5 mr-2 text-gray-600" />
+                Download Full Report
+              </button>
+              
+              <button 
+                onClick={handleNextSimulation}
+                className="inline-flex justify-center items-center px-8 py-4 bg-gray-900 text-white rounded-xl font-bold shadow-lg hover:bg-black hover:scale-[1.02] transition-all"
+              >
+                <RefreshCw className="w-5 h-5 mr-2" />
+                Start Next Simulation
+              </button>
+            </div>
+            
+            <p className="mt-2 text-sm text-gray-500 max-w-lg text-center">
               {score / questions.length >= 0.8 ? "Excellent score. Next test will be harder." : 
                score / questions.length <= 0.4 ? "Score below threshold. Difficulty will adjust down." :
                "Difficulty will remain maintained for the next set."}
